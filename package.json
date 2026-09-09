@@ -1,0 +1,21 @@
+{
+  "name": "apex-lap",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Low-poly browser F1 time-attack game with a semi-sim vehicle model and real circuits.",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run tracks && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tracks": "node tools/build-tracks.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  }
+}
