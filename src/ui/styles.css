@@ -243,3 +243,31 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .resultcard td.green { color: var(--good); }
 .resultcard .foot { font-size: 10px; color: var(--dim); margin-top: 9px; letter-spacing: .6px; }
 @media (max-width: 620px) { .resultcard { width: 190px; right: 10px; top: 92px; } }
+
+/* Portrait phones: the road is the point, so the furniture gets out of its way. */
+@media (orientation: portrait) and (max-width: 640px) {
+  .timing { top: 8px; min-width: 0; padding: 5px 12px; border-radius: 8px; }
+  .timing .current { font-size: 24px; }
+  .timing .delta { font-size: 15px; min-height: 17px; }
+  .timing .row { gap: 10px; font-size: 10px; }
+  .timing .row { white-space: nowrap; }
+  .sectors {
+    top: 118px; left: 50%; transform: translateX(-50%);
+    flex-direction: row; gap: 4px;
+  }
+  .sector { min-width: 0; padding: 3px 7px; font-size: 10px; gap: 6px; }
+  .sector .label { font-size: 9px; }
+  .minimap { padding: 5px; }
+  .minimap canvas { width: 82px !important; height: 82px !important; }
+  .minimap .name { font-size: 8px; }
+  .telemetry { gap: 5px; right: 10px; bottom: 10px; }
+  .revbar { width: 132px; }
+  .inputs { height: 32px; }
+  .inputs .trace { width: 72px; height: 32px; }
+  .speedbox { padding: 5px 10px; }
+  .speedbox .speed { font-size: 28px; }
+  .speedbox .gear { font-size: 24px; width: 30px; padding-left: 8px; }
+  .cornername { bottom: 132px; font-size: 11px; }
+  .resultcard { top: auto; bottom: 132px; right: 10px; width: 170px; padding: 9px 10px; }
+  .resultcard .big { font-size: 21px; }
+}

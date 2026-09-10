@@ -76,6 +76,7 @@ export interface MenuCallbacks {
   onRestart(): void;
   onQuitToMenu(): void;
   onSettingsChange(): void;
+  onClearRecord(trackId: string): void;
 }
 
 export class Menu {
@@ -253,8 +254,8 @@ export class Menu {
     const wipe = el('button', 'btn danger', 'Clear best lap');
     wipe.onclick = () => {
       clearRecord(this.selected);
+      this.cb.onClearRecord(this.selected);
       wipe.textContent = 'Cleared';
-      this.cb.onSettingsChange();
     };
     actions.append(resume, restart, quit, wipe);
     this.card.append(actions);

@@ -128,6 +128,21 @@ export class CameraRig {
       posRate = 12; lookRate = 8;
     }
 
+    // A portrait viewport shows a tall slice of mostly sky, so aim lower and
+    // put the road where the player is looking.
+    if (this.camera.aspect < 1) targetLook.y -= 2.2 * (1 - this.camera.aspect);
+
+    // The FOV values above are tuned as vertical angles on a widescreen
+    // viewport. On a narrow or portrait one, hold the horizontal field of view
+    // instead, or the car ends up filling the screen.
+    const REF_ASPECT = 16 / 9;
+    if (this.camera.aspect < REF_ASPECT) {
+      const rad = (targetFov * Math.PI) / 180;
+      const horizontal = 2 * Math.atan(Math.tan(rad / 2) * REF_ASPECT);
+      const corrected = 2 * Math.atan(Math.tan(horizontal / 2) / Math.max(0.35, this.camera.aspect));
+      targetFov = clamp((corrected * 180) / Math.PI, 30, 98);
+    }
+
     if (!this.posed) {
       this.pos.copy(targetPos);
       this.look.copy(targetLook);

@@ -34,7 +34,12 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function loadSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, ...load<Partial<Settings>>('settings', {}) };
+  const stored = load<Partial<Settings> | null>('settings', null);
+  if (stored) return { ...DEFAULT_SETTINGS, ...stored };
+  // First run: a small screen is almost certainly a phone, where shadows are
+  // the first thing worth spending the frame budget on something else.
+  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+  return { ...DEFAULT_SETTINGS, shadows: !small };
 }
 
 export function saveSettings(s: Settings): void {

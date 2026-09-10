@@ -115,7 +115,7 @@ export function buildScenery(track: TrackModel): SceneryResult {
   const step = theme === 'city' ? 12 : 7;
   for (let i = 0; i < n; i += step) {
     for (const side of [1, -1]) {
-      const count = theme === 'forest' ? 3 : theme === 'parkland' ? 2 : 1;
+      const count = theme === 'parkland' ? 2 : 1;
       for (let k = 0; k < count; k++) {
         const out = 8 + rand() * (theme === 'city' ? 26 : 70);
         const [x, y, z] = place(i, side, out);
@@ -226,7 +226,7 @@ function landmarks(qb: QuadBuilder, track: TrackModel, rand: () => number): void
       boxAt(qb, x, y + 14, z, 7, 14, 5, new Color(0xd6d9dd));
       boxAt(qb, x, y + 29, z, 8, 1.2, 6, new Color(0xaeb3ba));
       // Pine bank on the outside of the fast section.
-      for (let k = 0; k < n; k += 5) {
+      for (let k = 0; k < n; k += 16) {
         if (Math.abs(track.curvature[k]) > 1 / 200) continue;
         const side = rand() < 0.5 ? 1 : -1;
         const out = 60 + rand() * 90;

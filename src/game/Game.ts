@@ -86,6 +86,11 @@ export class Game {
       onRestart: () => this.restartLap(),
       onQuitToMenu: () => this.toMenu(),
       onSettingsChange: () => this.applySettings(),
+      onClearRecord: () => {
+        this.record = null;
+        this.timer?.setReference(null);
+        if (this.ghostVisual) this.ghostVisual.root.visible = false;
+      },
     });
 
     this.ui.append(this.results.root, this.menu.root, this.loadingEl);
@@ -141,6 +146,7 @@ export class Game {
 
     const livery = LIVERIES[this.settings.livery % LIVERIES.length];
     this.carVisual = buildCar(livery.primary, livery.accent);
+    this.carVisual.root.userData.livery = this.settings.livery;
     this.carVisual.root.traverse((o: Object3D) => { const m = o as Mesh; if (m.isMesh) m.castShadow = true; });
     this.worldGroup.add(this.carVisual.root);
 
