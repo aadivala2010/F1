@@ -85,7 +85,7 @@ export const F1_CONFIG: VehicleConfig = {
   minSteerAngle: 5.5 * (Math.PI / 180),
   steerSpeedRef: 85,
 
-  rollBalance: 0.52,
+  rollBalance: 0.56,
 };
 
 /** Engine torque (Nm) at wide-open throttle. */

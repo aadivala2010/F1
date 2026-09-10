@@ -28,6 +28,7 @@ export const v = (px, py, r, opts = {}) => ({ px, py, r, ...opts });
 // ---------------------------------------------------------------------------
 export const monza = {
   id: 'monza',
+  cornerCount: 11,
   name: 'Monza',
   fullName: 'Autodromo Nazionale di Monza',
   country: 'Italy',
@@ -41,7 +42,7 @@ export const monza = {
     v(812, 800, 22, { name: 'Variante del Rettifilo', w: 12.5 }),
     v(742, 752, 20, { name: 'Turn 2', w: 13 }),
     v(400, 848, 190, { name: 'Curva Grande', w: 14 }),
-    v(338, 386, 26, { name: 'Variante della Roggia', w: 12 }),
+    v(338, 386, 26, { name: 'Variante della Roggia', w: 12, ro: 1 }),
     v(252, 360, 24, { name: 'Turn 5', w: 13, ro: 2 }),
     v(152, 108, 70, { name: 'Curva di Lesmo 1', w: 12.5, ro: 2 }),
     v(438, 34, 85, { name: 'Curva di Lesmo 2', w: 12.5, ro: 0 }),
@@ -59,6 +60,7 @@ export const monza = {
 // ---------------------------------------------------------------------------
 export const spa = {
   id: 'spa',
+  cornerCount: 19,
   name: 'Spa-Francorchamps',
   fullName: 'Circuit de Spa-Francorchamps',
   country: 'Belgium',
@@ -69,14 +71,14 @@ export const spa = {
   sectorVertex: [5, 14],
   start: { afterVertex: 20, offset: 250 },
   vertices: [
-    v(250, 1010, 22, { name: 'La Source', w: 12, y: 9 }),
+    v(250, 1010, 22, { name: 'La Source', w: 12, y: 9, ro: 0 }),
     v(223, 981, 22, { name: 'La Source exit', w: 14, y: 8 }),
     v(618, 648, 70, { name: 'Eau Rouge', w: 15, y: -20 }),
     v(552, 470, 75, { name: 'Raidillon', w: 14, y: 2 }),
     v(710, 440, 160, { name: 'Raidillon crest', w: 14, y: 20 }),
-    v(1436, 58, 42, { name: 'Les Combes', w: 13, y: 34 }),
+    v(1436, 58, 42, { name: 'Les Combes', w: 13, y: 34, ro: 1 }),
     v(1470, 155, 40, { name: 'Malmedy', w: 13, y: 33 }),
-    v(1598, 56, 75, { name: 'Turn 7', w: 14, y: 30 }),
+    v(1598, 56, 75, { name: 'Turn 7', w: 14, y: 30, ro: 0 }),
     v(1750, 320, 25, { name: 'Rivage', w: 12, y: 22 }),
     v(1712, 367, 25, { name: 'Rivage exit', w: 13, y: 19 }),
     v(1440, 248, 45, { name: 'Bruxelles', w: 13, y: 14 }),
@@ -84,11 +86,11 @@ export const spa = {
     v(1305, 478, 200, { name: 'No Name', w: 14, y: 2 }),
     v(1543, 675, 105, { name: 'Pouhon', w: 15, y: -10 }),
     v(1620, 745, 90, { name: 'Pouhon 2', w: 14, y: -14 }),
-    v(1790, 840, 55, { name: 'Fagnes', w: 13, y: -16 }),
+    v(1790, 840, 55, { name: 'Fagnes', w: 13, y: -16, ro: 1 }),
     v(1680, 1050, 60, { name: 'Campus', w: 13, y: -22 }),
-    v(1255, 758, 130, { name: 'Stavelot', w: 14, y: -18 }),
+    v(1255, 758, 130, { name: 'Stavelot', w: 14, y: -18, ro: 0 }),
     v(1055, 658, 200, { name: 'Courbe Paul Fr\u00e8re', w: 14, y: -12 }),
-    v(700, 780, 22, { name: 'Bus Stop', w: 12, y: 0 }),
+    v(700, 780, 22, { name: 'Bus Stop', w: 12, y: 0, ro: 1 }),
     v(660, 720, 20, { name: 'Bus Stop exit', w: 13, y: 1 }),
   ],
 };
@@ -99,6 +101,7 @@ export const spa = {
 // ---------------------------------------------------------------------------
 export const baku = {
   id: 'baku',
+  cornerCount: 20,
   name: 'Baku',
   fullName: 'Baku City Circuit',
   country: 'Azerbaijan',
@@ -138,6 +141,7 @@ export const baku = {
 // ---------------------------------------------------------------------------
 export const miami = {
   id: 'miami',
+  cornerCount: 19,
   name: 'Miami',
   fullName: 'Miami International Autodrome',
   country: 'United States',

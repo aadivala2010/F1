@@ -178,9 +178,24 @@ function build(circuit) {
 
 mkdirSync(OUT, { recursive: true });
 const f = (v, d = 1) => v.toFixed(d);
+const index = [];
 for (const circuit of circuits) {
   const { data, report: r } = build(circuit);
   writeFileSync(resolve(OUT, `${circuit.id}.json`), JSON.stringify(data, null, 1) + '\n');
+
+  // A decimated outline for the menu previews, so picking a circuit does not
+  // require downloading every circuit's full waypoint list.
+  const stride = Math.max(1, Math.round(data.waypoints.length / 90));
+  const outline = [];
+  for (let i = 0; i < data.waypoints.length; i += stride) {
+    outline.push(Math.round(data.waypoints[i].x), Math.round(data.waypoints[i].z));
+  }
+  index.push({
+    id: data.id, name: data.name, fullName: data.fullName, country: data.country,
+    length: data.length, targetLap: data.targetLap, theme: data.theme,
+    corners: circuit.cornerCount,
+    outline,
+  });
   console.log(
     `${data.name.padEnd(18)} ${f(r.length, 1).padStart(7)}m (${data.length})  ${String(r.wp).padStart(4)}wp  ` +
     `scale ${f(r.scale, 3)} m/px  extent ${f(r.extent[0], 0)}x${f(r.extent[1], 0)}m  ` +
@@ -188,3 +203,5 @@ for (const circuit of circuits) {
   );
   if (r.clamped.length) console.log(`   radius clamped: ${r.clamped.join(', ')}`);
 }
+writeFileSync(resolve(OUT, 'index.json'), JSON.stringify(index) + '\n');
+console.log(`wrote tracks/index.json (${index.length} circuits)`);

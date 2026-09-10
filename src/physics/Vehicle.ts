@@ -104,6 +104,8 @@ export class Vehicle {
   lastWallHit: WallHit | null = null;
   tcActive = 0;
   absActive = 0;
+  /** Yaw damping coefficient, 1/s. */
+  yawDamping = 0.8;
 
   private info: SurfaceInfo = {} as SurfaceInfo;
   private tf: TireForce = { fx: 0, fy: 0, load: 0, stiffness: 0 };
@@ -362,8 +364,9 @@ export class Vehicle {
     this.vy += (ay - this.vx * this.yawRate) * dt;
 
     let yawAccel = mz / cfg.yawInertia;
-    // A little yaw damping keeps a fully sideways car from windmilling.
-    yawAccel -= this.yawRate * 0.55;
+    // Aerodynamic yaw damping. Real cars get this from the bodywork and wings;
+    // without it a car that steps out has nothing pulling it straight again.
+    yawAccel -= this.yawRate * this.yawDamping;
     this.yawRate = clamp(this.yawRate + yawAccel * dt, -4.5, 4.5);
     this.yaw = wrapPi(this.yaw + this.yawRate * dt);
 
@@ -373,7 +376,7 @@ export class Vehicle {
     this.x += worldVx * dt;
     this.z += worldVz * dt;
 
-    this.resolveWalls(info);
+    this.resolveWalls(info, dt);
 
     const after = this.track.query(this.x, this.z, this.info);
     this.y = after.height;
@@ -412,11 +415,16 @@ export class Vehicle {
 
   /**
    * Barriers never break the car. A hit costs speed and heading and nothing
-   * else: the car is pushed back inside, the wall-normal velocity is reflected
-   * with heavy loss, and the along-wall component is scrubbed in proportion to
-   * how square the impact was. There is no state in which it can stick.
+   * else: the car is pushed back inside, the wall-normal velocity is killed
+   * (with a little bounce for a real impact), and the along-wall component is
+   * scrubbed in proportion to how square the hit was.
+   *
+   * Crucially, resting against a barrier must never take away the car's
+   * ability to rotate: the tyres can only pull it away from the wall once the
+   * nose is pointing somewhere useful, so yaw is only disturbed by genuine
+   * impacts, never by mere contact.
    */
-  private resolveWalls(info: SurfaceInfo): void {
+  private resolveWalls(info: SurfaceInfo, dt: number): void {
     const halfWidth = 1.0;
     const limit = info.wall - halfWidth;
     const lat = info.lateral;
@@ -437,16 +445,21 @@ export class Vehicle {
     let wvx = this.vx * cy - this.vy * sy;
     let wvz = this.vx * sy + this.vy * cy;
 
+    // Which way along the barrier the car is pointing.
+    let tX = -inZ, tZ = inX;
+    if (tX * cy + tZ * sy < 0) { tX = -tX; tZ = -tZ; }
+    const wallHeading = Math.atan2(tZ, tX);
+
     const vn = wvx * inX + wvz * inZ; // negative when driving into the wall
     if (vn < 0) {
       const impact = -vn;
-      const restitution = 0.28;
+      // No bounce at a crawl, or the car jitters while leaning on the barrier.
+      const restitution = impact > 2 ? 0.28 : 0;
       wvx -= (1 + restitution) * vn * inX;
       wvz -= (1 + restitution) * vn * inZ;
 
       // Tangential scrub: glancing contact barely slows the car, a square hit
       // takes most of the speed out of it.
-      const tX = -inZ, tZ = inX;
       const vt = wvx * tX + wvz * tZ;
       const keep = Math.exp(-0.055 * impact);
       const newVt = vt * keep;
@@ -455,13 +468,23 @@ export class Vehicle {
 
       if (impact > 1.5) {
         this.lastWallHit = { severity: impact, x: this.x, y: this.y, z: this.z };
+        // Swing the car back toward the barrier's direction rather than
+        // spinning it. Only a real impact does this; leaning on the wall at
+        // walking pace leaves the driver free to steer away.
+        const err = wrapPi(wallHeading - this.yaw);
+        const authority = Math.min(1, (impact - 1.5) / 8);
+        const aligned = this.yawRate * (1 - 0.55 * authority) + err * Math.min(2.5, impact * 0.22) * authority;
+        this.yawRate = clamp(aligned, -2.6, 2.6);
       }
-      // Nudge the car back toward the barrier's direction rather than spinning it.
-      const wallHeading = Math.atan2(tZ, tX);
+    }
+
+    // Below walking pace, the barrier itself squares the car up. Without this
+    // a nose-in car can sit against the wall with its wheels turned and no
+    // input that frees it — and there is no reverse gear to back out with.
+    // At speed it does nothing; impacts are handled above.
+    if (this.speed < 9) {
       const err = wrapPi(wallHeading - this.yaw);
-      this.yawRate = clamp(this.yawRate * 0.35 + err * Math.min(2.5, impact * 0.25), -2.2, 2.2);
-    } else {
-      this.yawRate *= 0.9;
+      this.yaw = wrapPi(this.yaw + err * Math.min(1, 6.5 * dt));
     }
 
     this.vx = wvx * cy + wvz * sy;
