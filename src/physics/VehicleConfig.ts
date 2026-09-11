@@ -41,7 +41,7 @@ export interface VehicleConfig {
 
   maxSteerAngle: number;     // rad at a standstill
   minSteerAngle: number;     // rad at high speed
-  steerSpeedRef: number;     // m/s at which the lock reaches its minimum
+  steerSpeedRef: number;     // m/s at which the lock is half of maxSteerAngle
 
   /** Fraction of lateral load transfer taken by the front axle. */
   rollBalance: number;
@@ -82,8 +82,8 @@ export const F1_CONFIG: VehicleConfig = {
   rollingResistance: 0.014,
 
   maxSteerAngle: 20 * (Math.PI / 180),
-  minSteerAngle: 5.5 * (Math.PI / 180),
-  steerSpeedRef: 85,
+  minSteerAngle: 1.6 * (Math.PI / 180),
+  steerSpeedRef: 28,
 
   rollBalance: 0.56,
 };

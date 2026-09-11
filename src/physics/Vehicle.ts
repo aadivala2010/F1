@@ -66,11 +66,19 @@ const MAX_FRAME = 0.05;
  * Speed-sensitive steering lock. The same stick or key travel means far less
  * angle at 300 km/h than in a hairpin, which is what keeps keyboard input from
  * being twitchy at speed.
+ *
+ * The angle a corner actually needs falls off as the square of speed: the
+ * steer angle is roughly wheelbase / radius, and the grip-limited radius is
+ * v^2 / a_max. Handing the driver more lock than that does not make the car
+ * turn any harder -- it only drags the front tyres past their peak slip angle,
+ * where the tyre makes *less* grip the harder you pull. That is what made full
+ * lock feel like driving on ice and wash the car straight off the road. So the
+ * lock decays as 1 / (1 + (v/ref)^2), which tracks the real requirement across
+ * the speed range, with a floor so there is always something left to steer.
  */
 export function steerLockAt(speed: number, cfg: VehicleConfig = F1_CONFIG): number {
-  const t = clamp(speed / cfg.steerSpeedRef, 0, 1);
-  const e = t * t * (3 - 2 * t);
-  return cfg.maxSteerAngle + (cfg.minSteerAngle - cfg.maxSteerAngle) * e;
+  const t = Math.max(0, speed) / cfg.steerSpeedRef;
+  return Math.max(cfg.minSteerAngle, cfg.maxSteerAngle / (1 + t * t));
 }
 
 export class Vehicle {
