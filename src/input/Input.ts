@@ -3,7 +3,7 @@ import { clamp } from '../core/math';
 export interface DriverInput {
   throttle: number;
   brake: number;
-  /** -1..1, positive steers left. */
+  /** -1..1, positive steers right. */
   steer: number;
   handbrake: boolean;
   shiftUp: boolean;
@@ -110,8 +110,8 @@ export class Input {
     if (this.keys.has('up')) out.throttle = 1;
     if (this.keys.has('down')) out.brake = 1;
     let keySteer = 0;
-    if (this.keys.has('left')) keySteer += 1;
-    if (this.keys.has('right')) keySteer -= 1;
+    if (this.keys.has('left')) keySteer -= 1;
+    if (this.keys.has('right')) keySteer += 1;
     out.steer = keySteer;
     out.handbrake = this.keys.has('Space');
     out.shiftUp = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
@@ -124,9 +124,10 @@ export class Input {
       this.gamepadConnected = true;
       this.gamepadName = pad.id;
 
-      // Steering: left stick X. Positive stick X is right, so negate.
+      // Steering: left stick X. Positive stick X is right, which matches the
+      // sign convention, so it passes straight through.
       const stick = expo(pad.axes[0] ?? 0);
-      if (stick !== 0) { out.steer = -stick; out.analogSteer = true; }
+      if (stick !== 0) { out.steer = stick; out.analogSteer = true; }
 
       const rt = pad.buttons[7]?.value ?? 0;
       const lt = pad.buttons[6]?.value ?? 0;

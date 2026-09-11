@@ -11,7 +11,7 @@ export interface VehicleInput {
   throttle: number;
   /** 0..1 */
   brake: number;
-  /** -1..1, positive steers left */
+  /** -1..1, positive steers right */
   steer: number;
   handbrake: boolean;
   shiftUp: boolean;
@@ -29,7 +29,7 @@ export interface Assists {
 }
 
 export interface WheelState {
-  /** Position in the car's frame: x forward, y left. */
+  /** Position in the car's frame: x forward, y right. */
   ax: number;
   ay: number;
   steer: number;
@@ -81,7 +81,7 @@ export class Vehicle {
   x = 0; y = 0; z = 0;
   yaw = 0;
   yawRate = 0;
-  /** Body-frame velocity: vx forward, vy left. */
+  /** Body-frame velocity: vx forward, vy right. */
   vx = 0; vy = 0;
 
   gear = 1;
@@ -217,7 +217,7 @@ export class Vehicle {
 
     const frontAxleLoad = staticFront + aeroFront - longT;
     const rearAxleLoad = staticRear + aeroRear + longT;
-    // Positive latAccel is to the left, so load moves to the right-hand wheels.
+    // Positive latAccel is to the right, so load moves to the left-hand wheels.
     const loads = [
       Math.max(0, frontAxleLoad / 2 - latFront),
       Math.max(0, frontAxleLoad / 2 + latFront),
